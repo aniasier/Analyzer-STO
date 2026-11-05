@@ -416,4 +416,3 @@ def plot_in_iter(file_list, max_iter, dir, parameter, cmap_name="inferno"):
     plt.savefig(f"{dir}/plots/{parameter}_in_iters.png", dpi=300)
     plt.show()
 
-

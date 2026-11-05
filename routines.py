@@ -31,24 +31,24 @@ def potential_check(dir, max_iter):
 
 def check_final(dir):
     file_list = []
-    file_list.append(load_file(f"{dir}/density_crossection_init.dat"))
-    file_list.append(load_file(f"{dir}/density_crossection_final.dat"))
+    file_list.append(load_file(f"{dir}/density_init_crossection.dat"))
+    file_list.append(load_file(f"{dir}/density_final_crossection.dat"))
     crossection_init_vs_final(file_list, f"{dir}/plots/crosssection_z")
 
     file_list = []
-    file_list.append(load_file(f"{dir}/density_crossection_x_init.dat"))
-    file_list.append(load_file(f"{dir}/density_crossection_x_final.dat"))
+    file_list.append(load_file(f"{dir}/density_init_crossection_x.dat"))
+    file_list.append(load_file(f"{dir}/density_final_crossection_x.dat"))
     crossection_init_vs_final(file_list, f"{dir}/plots/crosssection_x")
 
     file_list = []
-    file_list.append(load_file(f"{dir}/density_crossection_y_init.dat"))
-    file_list.append(load_file(f"{dir}/density_crossection_y_final.dat"))
+    file_list.append(load_file(f"{dir}/density_init_crossection_y.dat"))
+    file_list.append(load_file(f"{dir}/density_final_crossection_y.dat"))
     crossection_init_vs_final(file_list, f"{dir}/plots/crosssection_y")
 
-    df = load_2D_map(f"{dir}/density_xy_init.dat")
+    df = load_2D_map(f"{dir}/density_init.dat")
     plot_2D_map(df, f"{dir}/plots/density_before", "Initial density")
 
-    df = load_2D_map(f"{dir}/density_xy_final.dat")
+    df = load_2D_map(f"{dir}/density_final.dat")
     plot_2D_map(df, f"{dir}/plots/density_after", "Final density")
 
 
@@ -113,8 +113,8 @@ def init_vs_final_size_xy(dir, var_tab, var_name):
         file_final = load_file(f"{dir}/RUN_{var_name}_{iter}/data/density_final_crossection_x.dat")
         size_list_final.append(get_variance(file_final))
 
-    plt.plot(var_tab, (size_list_init), '.-', color='red', lw=0.8, ms=5, label='initial')
-    plt.plot(var_tab, (size_list_final), '.-', color='blue', lw=0.8, ms=5, label='final')
+    plt.plot(var_tab, 3*np.array(size_list_init), '.-', color='red', lw=0.8, ms=5, label='initial')
+    plt.plot(var_tab, 3*np.array(size_list_final), '.-', color='blue', lw=0.8, ms=5, label='final')
     # plt.plot(var_tab, size_list_init, '-o', lw=1.5, ms=5,
     #      color='tab:red', label='Initial')
 
@@ -128,11 +128,126 @@ def init_vs_final_size_xy(dir, var_tab, var_name):
         plt.xlabel('$n_0 trapped$ ($10^{13}$ cm$^{-2}$)')
     elif var_name=="sigma":
             plt.xlabel('$\sigma_{init}$ (nm)')
-    plt.ylabel('$\sigma_{final}$ (nm)')
+    # plt.ylabel('$\sigma_{final}$ (nm)')
+    plt.ylabel('size (nm)')
     plt.tight_layout()
     plots_dir = os.path.join(dir, "plots")
     os.makedirs(plots_dir, exist_ok=True)
     output_path = os.path.join(plots_dir, f"size_comparison_{var_name}_xy.png")
+    plt.savefig(output_path, dpi=300)
+    plt.show()
+
+
+def size_in_m(dir):
+    m_list = [0.28, 0.5, 0.7]
+    size_list_final = []
+    file_final = load_file(f"{dir}/m028/RUN_sigma_2.1/data/density_final_crossection_x.dat")
+    size_list_final.append(get_variance(file_final))
+
+    file_final = load_file(f"{dir}/m05/RUN_sigma_2.1/data/density_final_crossection_x.dat")
+    size_list_final.append(get_variance(file_final))
+
+    file_final = load_file(f"{dir}/m07/RUN_sigma_2.1/data/density_final_crossection_x.dat")
+    size_list_final.append(get_variance(file_final))
+
+    plt.plot(m_list, 3*np.array(size_list_final), '.--', color='darkblue', lw=0.8, ms=5)
+    # plt.plot(var_tab, size_list_init, '-o', lw=1.5, ms=5,
+    #      color='tab:red', label='Initial')
+
+    # plt.plot(var_tab, size_list_final, '-o', lw=1.5, ms=5,
+    #         color='tab:blue', label='final')
+    plt.grid(True, linestyle='--', alpha=0.4)
+    
+    plt.xlabel('$m_{eff}$')
+    # plt.ylabel('$\sigma_{final}$ (nm)')
+    plt.ylabel('size (nm)')
+    plt.tight_layout()
+    plots_dir = os.path.join(dir, "plots")
+    os.makedirs(plots_dir, exist_ok=True)
+    output_path = os.path.join(plots_dir, f"size_comparison_size_vs_meff.png")
+    plt.savefig(output_path, dpi=300)
+    plt.show()
+
+def init_vs_final_size_xy_n0_combo(dir, var_tab, var_name):
+    size_list_init = []
+    size_list_final_1 = []
+    size_list_final_2 = []
+    size_list_final_3 = []
+    for iter in var_tab:
+        file_init = load_file(f"{dir}/m05/RUN_{var_name}_{iter}/data/density_init_crossection_x.dat")
+        size_list_init.append(get_variance(file_init))
+        file_final_1 = load_file(f"{dir}/m028/RUN_{var_name}_{iter}/data/density_final_crossection_x.dat")
+        size_list_final_1.append(get_variance(file_final_1))
+        file_final_2 = load_file(f"{dir}/m05/RUN_{var_name}_{iter}/data/density_final_crossection_x.dat")
+        size_list_final_2.append(get_variance(file_final_2))
+        file_final_3 = load_file(f"{dir}/m07/RUN_{var_name}_{iter}/data/density_final_crossection_x.dat")
+        size_list_final_3.append(get_variance(file_final_3))
+
+    plt.plot(var_tab, 3*np.array(size_list_init), '.-', color='black', lw=0.8, ms=5, label='initial')
+    plt.plot(var_tab, 3*np.array(size_list_final_1), '.-', color=c_google[0], lw=0.8, ms=5, label='$m_{eff}=0.28$')
+    plt.plot(var_tab, 3*np.array(size_list_final_2), '.-', color=c_google[1], lw=0.8, ms=5, label='$m_{eff}=0.5$')
+    plt.plot(var_tab, 3*np.array(size_list_final_3), '.-', color=c_google[2], lw=0.8, ms=5, label='$m_{eff}=0.7$')
+    # plt.plot(var_tab, size_list_init, '-o', lw=1.5, ms=5,
+    #      color='tab:red', label='Initial')
+
+    # plt.plot(var_tab, size_list_final, '-o', lw=1.5, ms=5,
+    #         color='tab:blue', label='final')
+    plt.grid(True, linestyle='--', alpha=0.4)
+    plt.legend(frameon=False, fontsize=6) 
+    if var_name=='m1':
+        plt.xlabel('$m_{eff}$')
+    elif var_name=="n0_trapped":
+        plt.xlabel('$n_{trapped}$ ($10^{13}$ cm$^{-2}$)')
+    elif var_name=="sigma":
+            plt.xlabel('$\sigma_{init}$ (nm)')
+    # plt.ylabel('$\sigma_{final}$ (nm)')
+    plt.ylabel('size (nm)')
+    plt.tight_layout()
+    plots_dir = os.path.join(dir, "plots")
+    os.makedirs(plots_dir, exist_ok=True)
+    output_path = os.path.join(plots_dir, f"size_comparison_{var_name}_xy.png")
+    plt.savefig(output_path, dpi=300)
+    plt.show()
+
+
+def init_vs_final_size_z_n0_combo(dir, var_tab, var_name):
+    size_list_init = []
+    size_list_final_1 = []
+    size_list_final_2 = []
+    size_list_final_3 = []
+    for iter in var_tab:
+        file_init = load_file(f"{dir}/m05/RUN_{var_name}_{iter}/data/density_init_crossection.dat")
+        size_list_init.append(get_variance(file_init))
+        file_final_1 = load_file(f"{dir}/m028/RUN_{var_name}_{iter}/data/density_final_crossection.dat")
+        size_list_final_1.append(get_variance(file_final_1))
+        file_final_2 = load_file(f"{dir}/m05/RUN_{var_name}_{iter}/data/density_final_crossection.dat")
+        size_list_final_2.append(get_variance(file_final_2))
+        file_final_3 = load_file(f"{dir}/m07/RUN_{var_name}_{iter}/data/density_final_crossection.dat")
+        size_list_final_3.append(get_variance(file_final_3))
+
+    plt.plot(var_tab, 3*np.array(size_list_init), '.-', color='black', lw=0.8, ms=5, label='initial')
+    plt.plot(var_tab, 3*np.array(size_list_final_1), '.-', color=c_google[0], lw=0.8, ms=5, label='$m_{eff}=0.28$')
+    plt.plot(var_tab, 3*np.array(size_list_final_2), '.-', color=c_google[1], lw=0.8, ms=5, label='$m_{eff}=0.5$')
+    plt.plot(var_tab, 3*np.array(size_list_final_3), '.-', color=c_google[2], lw=0.8, ms=5, label='$m_{eff}=0.7$')
+    # plt.plot(var_tab, size_list_init, '-o', lw=1.5, ms=5,
+    #      color='tab:red', label='Initial')
+
+    # plt.plot(var_tab, size_list_final, '-o', lw=1.5, ms=5,
+    #         color='tab:blue', label='final')
+    plt.grid(True, linestyle='--', alpha=0.4)
+    plt.legend(frameon=False, fontsize=6) 
+    if var_name=='m1':
+        plt.xlabel('$m_{eff}$')
+    elif var_name=="n0_trapped":
+        plt.xlabel('$n_{trapped}$ ($10^{13}$ cm$^{-2}$)')
+    elif var_name=="sigma":
+            plt.xlabel('$\sigma_{init}$ (nm)')
+    # plt.ylabel('$\sigma_{final}$ (nm)')
+    plt.ylabel('size (nm)')
+    plt.tight_layout()
+    plots_dir = os.path.join(dir, "plots")
+    os.makedirs(plots_dir, exist_ok=True)
+    output_path = os.path.join(plots_dir, f"size_comparison_{var_name}_z.png")
     plt.savefig(output_path, dpi=300)
     plt.show()
 
